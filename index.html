@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VolunteerConnect — AI-Powered Volunteer Coordination</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0F6E56;--teal-light:#E1F5EE;--teal-mid:#1D9E75;
+  --green:#3B6D11;--green-light:#EAF3DE;--green-mid:#639922;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --gray:#5F5E5A;--gray-light:#F1EFE8;
+  --text:#1a1a18;--text-muted:#888780;
+  --border:rgba(44,44,42,0.1);--border-md:rgba(44,44,42,0.18);
+  --bg:#F7F7F4;--card:#FFFFFF;
+  --r:14px;--r-sm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--teal);display:flex;align-items:center;gap:8px}
+.logo-dot{width:9px;height:9px;background:var(--green-mid);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-badge{background:var(--teal-light);color:var(--teal);font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px}
+.api-btn{background:var(--text);color:#fff;border:none;padding:7px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .2s}
+.api-btn:hover{opacity:.8}
+
+.hero{padding:3.5rem 2rem 2rem;text-align:center;max-width:780px;margin:0 auto}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--green-light);color:var(--green);font-size:13px;font-weight:500;padding:5px 14px;border-radius:20px;margin-bottom:1.4rem}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(1.9rem,5vw,3rem);font-weight:800;line-height:1.15;margin-bottom:.9rem}
+.hero h1 span{color:var(--teal)}
+.hero p{font-size:1rem;color:var(--gray);line-height:1.75;max-width:540px;margin:0 auto 2rem}
+
+.stats{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;margin-bottom:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--border)}
+.stat-num{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:700;color:var(--teal);display:block}
+.stat-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+
+.main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:768px){.main{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:8px}
+.card-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.icon-teal{background:var(--teal-light);color:var(--teal)}
+.icon-green{background:var(--green-light);color:var(--green)}
+.icon-amber{background:var(--amber-light);color:var(--amber)}
+
+label{display:block;font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:5px;margin-top:12px}
+label:first-of-type{margin-top:0}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border-md);border-radius:var(--r-sm);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal-mid)}
+textarea{resize:vertical;min-height:72px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;border:none;width:100%;margin-top:14px}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-mid)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:var(--green-light);color:var(--green)}
+.btn-secondary:hover{background:#c0dd97}
+
+.volunteer-list,.task-list{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto}
+.v-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;display:flex;align-items:center;gap:12px;transition:all .2s}
+.v-card:hover{border-color:var(--teal-mid);background:var(--teal-light)}
+.v-avatar{width:36px;height:36px;border-radius:50%;background:var(--teal-light);color:var(--teal);font-family:'Syne',sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.v-info{flex:1;min-width:0}
+.v-name{font-weight:500;font-size:14px}
+.v-skills{font-size:12px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:12px;white-space:nowrap;flex-shrink:0}
+.badge-available{background:var(--green-light);color:var(--green)}
+.badge-assigned{background:var(--amber-light);color:var(--amber)}
+
+.t-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px}
+.t-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.t-name{font-weight:500;font-size:14px}
+.t-priority{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px}
+.priority-hig{background:#FCEBEB;color:#A32D2D}
+.priority-med{background:var(--amber-light);color:var(--amber)}
+.priority-low{background:var(--green-light);color:var(--green)}
+.t-skills{font-size:12px;color:var(--text-muted)}
+.t-assigned{font-size:12px;color:var(--teal);margin-top:4px;font-weight:500}
+
+.ai-section{grid-column:1/-1}
+.ai-output{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:1.2rem;margin-top:14px;min-height:140px;font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.ai-output.loading{color:var(--text-muted);font-style:italic}
+.ai-output.empty{color:var(--text-muted);font-style:italic;display:flex;align-items:center;justify-content:center}
+
+.tabs{display:flex;gap:4px;background:var(--gray-light);padding:4px;border-radius:var(--r-sm);margin-bottom:1.2rem}
+.tab{flex:1;padding:7px;text-align:center;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;transition:all .2s;color:var(--text-muted);border:none;background:none;font-family:'DM Sans',sans-serif}
+.tab.active{background:var(--card);color:var(--text)}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:var(--r);padding:2rem;width:90%;max-width:440px;position:relative}
+.modal h2{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.5rem}
+.modal p{font-size:13px;color:var(--text-muted);margin-bottom:1.2rem;line-height:1.6}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-muted)}
+.api-ok{background:var(--green-light);color:var(--green);font-size:12px;padding:6px 10px;border-radius:6px;margin-top:8px}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 20px;border-radius:var(--r-sm);font-size:14px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+.ai-btns{display:flex;gap:10px;flex-wrap:wrap}
+.ai-btns .btn{width:auto;flex:1;margin-top:0}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:500;margin-bottom:8px}
+.empty-state{text-align:center;padding:2rem;color:var(--text-muted);font-size:13px}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:4px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    VolunteerConnect
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge">Powered by Gemini AI</span>
+    <button class="api-btn" onclick="openModal()">⚙ API Key</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">🌱 Smart Resource Allocation · Solution Challenge 2026</div>
+  <h1>Match Volunteers to<br><span>Tasks with AI Precision</span></h1>
+  <p>Gemini AI analyzes volunteer skills, availability, and task requirements to create optimal assignments — maximizing social impact, minimizing effort.</p>
+  <div class="stats">
+    <div class="stat"><span class="stat-num" id="s-volunteers">0</span><span class="stat-label">Volunteers</span></div>
+    <div class="stat"><span class="stat-num" id="s-tasks">0</span><span class="stat-label">Tasks</span></div>
+    <div class="stat"><span class="stat-num" id="s-assigned">0</span><span class="stat-label">Matched</span></div>
+    <div class="stat"><span class="stat-num" id="s-impact">0%</span><span class="stat-label">Efficiency</span></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="card">
+    <div class="card-title"><div class="card-icon icon-teal">👤</div>Volunteers</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('v','add',this)">Add New</button>
+      <button class="tab" onclick="switchTab('v','list',this)">View All</button>
+    </div>
+    <div id="v-add">
+      <label>Full Name</label>
+      <input type="text" id="v-name" placeholder="e.g. Priya Sharma">
+      <label>Skills</label>
+      <input type="text" id="v-skills" placeholder="e.g. first aid, teaching, driving">
+      <label>Availability</label>
+      <select id="v-avail">
+        <option value="weekdays">Weekdays</option>
+        <option value="weekends">Weekends</option>
+        <option value="full-time">Full Time</option>
+        <option value="evenings">Evenings Only</option>
+      </select>
+      <label>Location</label>
+      <input type="text" id="v-loc" placeholder="e.g. Mumbai, Maharashtra">
+      <button class="btn btn-primary" onclick="addVolunteer()">+ Add Volunteer</button>
+    </div>
+    <div id="v-list" style="display:none">
+      <div class="volunteer-list" id="volunteer-list"><div class="empty-state">No volunteers added yet.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-icon icon-green">📋</div>Tasks & Opportunities</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('t','add',this)">Add Task</button>
+      <button class="tab" onclick="switchTab('t','list',this)">View All</button>
+    </div>
+    <div id="t-add">
+      <label>Task Name</label>
+      <input type="text" id="t-name" placeholder="e.g. Medical Camp Setup">
+      <label>Required Skills</label>
+      <input type="text" id="t-skills" placeholder="e.g. medical, coordination">
+      <label>Priority</label>
+      <select id="t-priority">
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <label>Location</label>
+      <input type="text" id="t-loc" placeholder="e.g. Dharavi, Mumbai">
+      <label>Description</label>
+      <textarea id="t-desc" placeholder="Brief description of the task..."></textarea>
+      <button class="btn btn-primary" onclick="addTask()">+ Add Task</button>
+    </div>
+    <div id="t-list" style="display:none">
+      <div class="task-list" id="task-list"><div class="empty-state">No tasks added yet.</div></div>
+    </div>
+  </div>
+
+  <div class="card ai-section">
+    <div class="card-title"><div class="card-icon icon-amber">✨</div>Gemini AI — Smart Matching Engine</div>
+    <div class="ai-btns">
+      <button class="btn btn-primary" onclick="runAIMatch()">✨ Run AI Matching</button>
+      <button class="btn btn-secondary" onclick="runImpactAnalysis()">📊 Impact Analysis</button>
+      <button class="btn btn-secondary" onclick="toggleQuery()">💬 Ask AI</button>
+    </div>
+    <div id="ai-query-box" style="display:none;margin-top:12px">
+      <input type="text" id="ai-query" placeholder="Ask anything... e.g. 'Who is best for flood relief?'" onkeydown="if(event.key==='Enter')submitQuery()">
+      <button class="btn btn-primary" style="margin-top:8px" onclick="submitQuery()">Send</button>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">AI Response</div>
+    <div class="ai-output empty" id="ai-output">Run matching above to see Gemini AI recommendations...</div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>🔑 Gemini API Key</h2>
+    <p>Enter your Google Gemini API key. It stays in your browser only — never sent anywhere except Google's API.</p>
+    <label>API Key</label>
+    <input type="password" id="api-key-input" placeholder="AIza...">
+    <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+    <div id="api-status" style="display:none" class="api-ok">✓ Saved!</div>
+    <p style="margin-top:12px;font-size:12px;color:var(--text-muted)">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--teal)">aistudio.google.com/apikey</a></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let volunteers = [];
+let tasks = [];
+let apiKey = localStorage.getItem('gemini_key') || '';
+if (apiKey) document.getElementById('api-key-input').value = apiKey;
+
+function openModal(){document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+function saveApiKey(){
+  const k = document.getElementById('api-key-input').value.trim();
+  if(!k) return showToast('Please enter a key');
+  apiKey = k;
+  localStorage.setItem('gemini_key', k);
+  document.getElementById('api-status').style.display = 'block';
+  setTimeout(() => closeModal(), 1000);
+  showToast('API Key saved!');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function switchTab(prefix, tab, el){
+  const addEl = document.getElementById(prefix+'-add');
+  const listEl = document.getElementById(prefix+'-list');
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='add'){addEl.style.display='';listEl.style.display='none'}
+  else{addEl.style.display='none';listEl.style.display='';renderVolunteers();renderTasks()}
+}
+
+function getInitials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+
+function addVolunteer(){
+  const name=document.getElementById('v-name').value.trim();
+  const skills=document.getElementById('v-skills').value.trim();
+  const avail=document.getElementById('v-avail').value;
+  const loc=document.getElementById('v-loc').value.trim();
+  if(!name||!skills) return showToast('Name and skills required');
+  volunteers.push({id:Date.now(),name,skills,avail,loc,assigned:false});
+  ['v-name','v-skills','v-loc'].forEach(id=>document.getElementById(id).value='');
+  updateStats();
+  showToast(name+' added!');
+}
+
+function addTask(){
+  const name=document.getElementById('t-name').value.trim();
+  const skills=document.getElementById('t-skills').value.trim();
+  const priority=document.getElementById('t-priority').value;
+  const loc=document.getElementById('t-loc').value.trim();
+  const desc=document.getElementById('t-desc').value.trim();
+  if(!name||!skills) return showToast('Task name and skills required');
+  tasks.push({id:Date.now(),name,skills,priority,loc,desc,assignedTo:[]});
+  ['t-name','t-skills','t-loc','t-desc'].forEach(id=>document.getElementById(id).value='');
+  updateStats();
+  showToast('Task "'+name+'" added!');
+}
+
+function renderVolunteers(){
+  const list=document.getElementById('volunteer-list');
+  if(!volunteers.length){list.innerHTML='<div class="empty-state">No volunteers added yet.</div>';return}
+  list.innerHTML=volunteers.map(v=>`
+    <div class="v-card">
+      <div class="v-avatar">${getInitials(v.name)}</div>
+      <div class="v-info">
+        <div class="v-name">${v.name}</div>
+        <div class="v-skills">${v.skills} · ${v.avail}${v.loc?' · '+v.loc:''}</div>
+      </div>
+      <span class="v-badge ${v.assigned?'badge-assigned':'badge-available'}">${v.assigned?'Assigned':'Available'}</span>
+    </div>`).join('');
+}
+
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  if(!tasks.length){list.innerHTML='<div class="empty-state">No tasks added yet.</div>';return}
+  list.innerHTML=tasks.map(t=>`
+    <div class="t-card">
+      <div class="t-header">
+        <div class="t-name">${t.name}</div>
+        <span class="t-priority priority-${t.priority.toLowerCase().slice(0,3)}">${t.priority}</span>
+      </div>
+      <div class="t-skills">Needs: ${t.skills}${t.loc?' · '+t.loc:''}</div>
+      ${t.assignedTo.length?'<div class="t-assigned">✓ '+t.assignedTo.join(', ')+'</div>':''}
+    </div>`).join('');
+}
+
+function updateStats(){
+  document.getElementById('s-volunteers').textContent=volunteers.length;
+  document.getElementById('s-tasks').textContent=tasks.length;
+  const assigned=volunteers.filter(v=>v.assigned).length;
+  document.getElementById('s-assigned').textContent=assigned;
+  document.getElementById('s-impact').textContent=(volunteers.length?Math.round(assigned/volunteers.length*100):0)+'%';
+}
+
+async function callGemini(prompt){
+  if(!apiKey){openModal();throw new Error('No API key set')}
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+  });
+  if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'API error '+res.status)}
+  const data=await res.json();
+  return data.candidates[0].content.parts[0].text;
+}
+
+function setOutput(text,loading=false){
+  const el=document.getElementById('ai-output');
+  el.className='ai-output'+(loading?' loading':'');
+  el.textContent=text;
+}
+
+async function runAIMatch(){
+  if(!volunteers.length||!tasks.length) return showToast('Add at least 1 volunteer and 1 task');
+  setOutput('Gemini AI is analyzing your data...', true);
+  const vList=volunteers.map(v=>`- ${v.name} | Skills: ${v.skills} | Available: ${v.avail} | Location: ${v.loc||'Any'}`).join('\n');
+  const tList=tasks.map(t=>`- ${t.name} | Needs: ${t.skills} | Priority: ${t.priority} | Location: ${t.loc||'Any'}${t.desc?' | '+t.desc:''}`).join('\n');
+  const prompt=`You are a smart volunteer coordination AI for social impact organizations in India.
+
+VOLUNTEERS:
+${vList}
+
+TASKS (to be assigned):
+${tList}
+
+Create the optimal volunteer-to-task assignments. For each task:
+1. Recommend the best volunteer(s) with a skill match score (out of 10)
+2. Give clear reasoning (skills, availability, location match)
+3. Flag any unmatched tasks or idle volunteers
+4. Give an overall coordination efficiency score
+
+Be specific, concise, and actionable. Use clear formatting.`;
+  try{
+    const result=await callGemini(prompt);
+    setOutput(result);
+    volunteers.forEach(v=>{if(result.toLowerCase().includes(v.name.toLowerCase()))v.assigned=true});
+    tasks.forEach(t=>{volunteers.forEach(v=>{if(result.toLowerCase().includes(v.name.toLowerCase())&&result.toLowerCase().includes(t.name.toLowerCase()))if(!t.assignedTo.includes(v.name))t.assignedTo.push(v.name)})});
+    updateStats();renderVolunteers();renderTasks();
+  }catch(e){setOutput('Error: '+e.message+'\n\nCheck your API key is valid and has quota.')}
+}
+
+async function runImpactAnalysis(){
+  if(!volunteers.length&&!tasks.length) return showToast('Add some data first');
+  setOutput('Generating impact analysis...', true);
+  const prompt=`As a social impact analyst, evaluate this volunteer program data:
+
+Volunteers (${volunteers.length}):
+${volunteers.map(v=>`${v.name}: ${v.skills}, ${v.avail}, ${v.loc||'location unspecified'}`).join('\n')||'None yet'}
+
+Tasks (${tasks.length}):
+${tasks.map(t=>`${t.name}: Priority ${t.priority}, Needs ${t.skills}, ${t.loc||'any location'}`).join('\n')||'None yet'}
+
+Provide:
+1. Skill gap analysis — what skills are missing?
+2. Capacity utilization — how efficiently are volunteers used?
+3. Priority bottlenecks — high-priority tasks at risk?
+4. Top 3 actionable recommendations
+5. Estimated community members that could be served`;
+  try{const result=await callGemini(prompt);setOutput(result)}
+  catch(e){setOutput('Error: '+e.message)}
+}
+
+function toggleQuery(){
+  const box=document.getElementById('ai-query-box');
+  box.style.display=box.style.display==='none'?'block':'none';
+  if(box.style.display==='block')document.getElementById('ai-query').focus();
+}
+
+async function submitQuery(){
+  const q=document.getElementById('ai-query').value.trim();
+  if(!q) return;
+  setOutput('Thinking...', true);
+  document.getElementById('ai-query-box').style.display='none';
+  document.getElementById('ai-query').value='';
+  const ctx=`Volunteers: ${JSON.stringify(volunteers.map(v=>({name:v.name,skills:v.skills,avail:v.avail,assigned:v.assigned})))} Tasks: ${JSON.stringify(tasks.map(t=>({name:t.name,skills:t.skills,priority:t.priority})))}`;
+  try{const result=await callGemini(`You are a smart AI coordinator for volunteer organizations in India. Context: ${ctx}\nQuestion: ${q}\nAnswer helpfully and concisely.`);setOutput(result)}
+  catch(e){setOutput('Error: '+e.message)}
+}
+
+// Sample data
+volunteers=[
+  {id:1,name:'Priya Sharma',skills:'first aid, teaching, Hindi',avail:'weekends',loc:'Mumbai',assigned:false},
+  {id:2,name:'Rahul Verma',skills:'driving, logistics, coordination',avail:'full-time',loc:'Pune',assigned:false},
+  {id:3,name:'Anjali Singh',skills:'counseling, communication, English',avail:'evenings',loc:'Mumbai',assigned:false},
+];
+tasks=[
+  {id:1,name:'Flood Relief Distribution',skills:'driving, logistics',priority:'High',loc:'Raigad',desc:'Distribute food and supplies to flood-affected areas',assignedTo:[]},
+  {id:2,name:'Children Education Camp',skills:'teaching, communication',priority:'Medium',loc:'Mumbai',desc:'Weekend literacy program for underprivileged children',assignedTo:[]},
+];
+updateStats();
+</script>
+</body>
+</html>
